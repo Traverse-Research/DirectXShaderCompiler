@@ -372,8 +372,14 @@ SpirvDebugType *DebugTypeVisitor::lowerToDebugType(const SpirvType *spirvType) {
     auto *vecType = dyn_cast<VectorType>(spirvType);
     SpirvDebugInstruction *elemDebugType =
         lowerToDebugType(vecType->getElementType());
-    debugType = spvContext.getDebugTypeVector(spirvType, elemDebugType,
-                                              vecType->getElementCount());
+    // DebugTypeVector allows at most 4 components, so long vectors
+    // (SPV_EXT_long_vector) are described as arrays.
+    if (vecType->getElementCount() > 4)
+      debugType = spvContext.getDebugTypeArray(spirvType, elemDebugType,
+                                               {vecType->getElementCount()});
+    else
+      debugType = spvContext.getDebugTypeVector(spirvType, elemDebugType,
+                                                vecType->getElementCount());
     break;
   }
   case SpirvType::TK_Matrix: {

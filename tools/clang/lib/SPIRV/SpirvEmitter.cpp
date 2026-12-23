@@ -13704,8 +13704,8 @@ SpirvInstruction *SpirvEmitter::processIntrinsicDot(const CallExpr *callExpr) {
   assert(vec0ComponentType == vec1ComponentType);
   // The size of the two arguments must be equal.
   assert(vec0Size == vec1Size);
-  // Acceptable vector sizes are 1,2,3,4.
-  assert(vec0Size >= 1 && vec0Size <= 4);
+  // Any vector size is acceptable: sizes above 4 are long vectors.
+  assert(vec0Size >= 1);
   (void)arg0isScalarOrVec;
   (void)arg1isScalarOrVec;
   (void)returnIsScalar;

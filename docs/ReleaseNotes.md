@@ -39,6 +39,9 @@ line upon naming the release. Refer to previous for appropriate section names.
 
 #### SPIR-V
 
+- Added support for vectors with more than 4 components through
+  `SPV_EXT_long_vector`
+  ([#8996](https://github.com/microsoft/DirectXShaderCompiler/issues/8996)).
 - Fixed incorrect `msad4` results by shifting source bytes right instead of
   left when forming source windows.
 - Moved `SubpassInput` and `SubpassInputMS` into the `vk` namespace in HLSL

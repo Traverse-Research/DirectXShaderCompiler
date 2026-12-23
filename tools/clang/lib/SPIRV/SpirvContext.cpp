@@ -48,9 +48,7 @@ SpirvContext::~SpirvContext() {
       floatType->~FloatType();
 
   for (auto &pair : vecTypes)
-    for (auto *vecType : pair.second)
-      if (vecType) // vecTypes may contain nullptr
-        vecType->~VectorType();
+    pair.second->~VectorType();
 
   for (auto &pair : matTypes)
     for (auto *matType : pair.second)
@@ -150,21 +148,14 @@ const VectorType *SpirvContext::getVectorType(const SpirvType *elemType,
   // We are certain this should be a scalar type. Otherwise, cast causes an
   // assertion failure.
   const ScalarType *scalarType = cast<ScalarType>(elemType);
-  assert(count == 2 || count == 3 || count == 4);
+  // Vectors of size 1 are lowered to scalars. Sizes above 4 are long vectors,
+  // which need SPV_EXT_long_vector.
+  assert(count >= 2);
 
-  auto found = vecTypes.find(scalarType);
-
-  if (found != vecTypes.end()) {
-    auto &type = found->second[count];
-    if (type != nullptr)
-      return type;
-  } else {
-    // Make sure to initialize since std::array is "an aggregate type with the
-    // same semantics as a struct holding a C-style array T[N]".
-    vecTypes[scalarType] = {};
-  }
-
-  return vecTypes[scalarType][count] = new (this) VectorType(scalarType, count);
+  const VectorType *&type = vecTypes[{scalarType, count}];
+  if (type == nullptr)
+    type = new (this) VectorType(scalarType, count);
+  return type;
 }
 
 const SpirvType *SpirvContext::getMatrixType(const SpirvType *elemType,

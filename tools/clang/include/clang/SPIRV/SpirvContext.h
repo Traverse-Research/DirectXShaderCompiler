@@ -508,20 +508,16 @@ private:
   std::array<const IntegerType *, 7> uintTypes;
   std::array<const FloatType *, 7> floatTypes;
 
-  // The VectorType at index i has the length of i. For example, vector of
-  // size 4 would be at index 4. Valid SPIR-V vector sizes are 2,3,4.
-  // Therefore, index 0 and 1 of this array are unused (nullptr).
-  using VectorTypeArray = std::array<const VectorType *, 5>;
-
   using MatrixTypeVector = std::vector<const MatrixType *>;
   using SCToPtrTyMap =
       llvm::DenseMap<spv::StorageClass, const SpirvPointerType *,
                      StorageClassDenseMapInfo>;
 
-  // Vector/matrix types for each possible element count.
-  // Type at index is for vector of index components. Index 0/1 is unused.
-
-  llvm::DenseMap<const ScalarType *, VectorTypeArray> vecTypes;
+  // Vector types, keyed by element type and component count. Core SPIR-V
+  // allows 2, 3 and 4 components; SPV_EXT_long_vector allows more.
+  llvm::DenseMap<std::pair<const ScalarType *, uint32_t>, const VectorType *>
+      vecTypes;
+  // Matrix types, grouped by their vector type.
   llvm::DenseMap<const VectorType *, MatrixTypeVector> matTypes;
   llvm::DenseSet<const ImageType *, ImageTypeMapInfo> imageTypes;
   const SamplerType *samplerType;

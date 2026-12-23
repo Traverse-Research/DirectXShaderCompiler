@@ -231,6 +231,7 @@ Extension FeatureManager::getExtensionSymbol(llvm::StringRef name) {
       .Case("SPV_KHR_quad_control", Extension::KHR_quad_control)
       .Case("SPV_EXT_descriptor_heap", Extension::EXT_descriptor_heap)
       .Case("SPV_KHR_untyped_pointers", Extension::KHR_untyped_pointers)
+      .Case("SPV_EXT_long_vector", Extension::EXT_long_vector)
       .Default(Extension::Unknown);
 }
 
@@ -310,6 +311,8 @@ const char *FeatureManager::getExtensionName(Extension symbol) {
     return "SPV_EXT_descriptor_heap";
   case Extension::KHR_untyped_pointers:
     return "SPV_KHR_untyped_pointers";
+  case Extension::EXT_long_vector:
+    return "SPV_EXT_long_vector";
   default:
     break;
   }

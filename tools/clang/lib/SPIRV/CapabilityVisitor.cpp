@@ -102,6 +102,14 @@ void CapabilityVisitor::addCapabilityForType(const SpirvType *type,
   }
   // Vectors
   else if (const auto *vecType = dyn_cast<VectorType>(type)) {
+    // Core SPIR-V only has vectors of 2, 3 and 4 components.
+    // SPV_EXT_long_vector lifts that limit, and requires SPIR-V 1.3.
+    if (vecType->getElementCount() > 4) {
+      const char *feature = "vectors with more than 4 components";
+      featureManager.requestTargetEnv(SPV_ENV_VULKAN_1_1, feature, loc);
+      addExtension(Extension::EXT_long_vector, feature, loc);
+      addCapability(spv::Capability::LongVectorEXT, loc);
+    }
     addCapabilityForType(vecType->getElementType(), loc, sc);
   }
   // Matrices

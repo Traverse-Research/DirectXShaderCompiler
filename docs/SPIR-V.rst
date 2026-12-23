@@ -340,6 +340,7 @@ Supported extensions
 * SPV_KHR_quad_control
 * SPV_KHR_untyped_pointers
 * SPV_EXT_descriptor_heap
+* SPV_EXT_long_vector
 
 Vulkan specific attributes
 --------------------------
